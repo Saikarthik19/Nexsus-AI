@@ -7,14 +7,14 @@ dotenv.config();
 
 import GeminiProvider from './geminiProvider';
 import GroqProvider from './groqProvider';
-import MistralProvider from './thirdProvider';
+import OpenRouterProvider from './thirdProvider';
 import { Provider, LLMResponse } from './llmTypes';
 import logger from '../../utils/logger';
 
 export interface ModelInfo {
   provider: Provider;
   modelName: string;
-  providerName: 'gemini' | 'groq' | 'mistral' | 'openai';
+  providerName: 'gemini' | 'groq' | 'openrouter' | 'mistral' | 'openai';
   capabilities: string[];
   contextWindow: number; // token limit
   pricing: { input: number; output: number }; // $ per 1M tokens
@@ -75,12 +75,12 @@ const registry: ModelInfo[] = [
     speed: 'balanced',
   },
   {
-    provider: new MistralProvider('ministral-8b-latest'),
-    modelName: 'ministral-8b-latest',
-    providerName: 'mistral',
+    provider: new OpenRouterProvider('openrouter/free'),
+    modelName: 'openrouter/free',
+    providerName: 'openrouter',
     capabilities: ['high-quality', 'reasoning', 'analytical', 'compact'],
     contextWindow: 128000,
-    pricing: { input: 0.10, output: 0.10 },
+    pricing: { input: 0.00, output: 0.00 },
     speed: 'high',
   },
 ];
@@ -149,12 +149,12 @@ export function classifyTaskAndSelectModel(criteria: RoutingCriteria): TaskAnaly
   // D. Complex Multi-Step Reasoning, Analytical Comparison & Logic
   const reasoningKeywords = /\b(analyze|analysis|compare|contrast|evaluate|pros and cons|logic|reasoning|deduce|trade-offs|strategy|decision|dilemma|critique|philosophical)\b/i;
   if (reasoningKeywords.test(prompt)) {
-    const mistral = registry.find(m => m.providerName === 'mistral') || registry.find(m => m.providerName === 'openai');
+    const openrouter = registry.find(m => m.providerName === 'openrouter') || registry.find(m => m.providerName === 'mistral') || registry.find(m => m.providerName === 'openai');
     return {
       category: 'reasoning',
       routingMode: 'auto',
-      routingReason: 'Task Classified: Complex Multi-Step Reasoning & Comparative Analysis. Primary target: Mistral AI (ministral-8b-latest).',
-      modelInfo: mistral || registry[0],
+      routingReason: 'Task Classified: Complex Multi-Step Reasoning & Comparative Analysis. Primary target: OpenRouter (openrouter/free).',
+      modelInfo: openrouter || registry[0],
     };
   }
 
@@ -400,36 +400,36 @@ export const checkProvidersHealth = async () => {
     error: groqError || undefined,
   });
 
-  // 3. Mistral AI
-  const hasMistralKey = !!process.env.MISTRAL_API_KEY || !!process.env.OPENAI_API_KEY;
-  let mistralStatus: 'online' | 'degraded' | 'offline' = 'offline';
-  let mistralLatency = 0;
-  let mistralError = '';
-  if (hasMistralKey) {
+  // 3. OpenRouter
+  const hasOpenRouterKey = !!process.env.OPENROUTER_API_KEY || !!process.env.OPENAI_API_KEY;
+  let openRouterStatus: 'online' | 'degraded' | 'offline' = 'offline';
+  let openRouterLatency = 0;
+  let openRouterError = '';
+  if (hasOpenRouterKey) {
     const t0 = Date.now();
     try {
-      const mistral = new MistralProvider('ministral-8b-latest');
-      const ok = await mistral.healthCheck();
-      mistralLatency = Date.now() - t0;
-      mistralStatus = ok ? 'online' : 'degraded';
+      const openrouter = new OpenRouterProvider('openrouter/free');
+      const ok = await openrouter.healthCheck();
+      openRouterLatency = Date.now() - t0;
+      openRouterStatus = ok ? 'online' : 'degraded';
     } catch (e: any) {
-      mistralLatency = Date.now() - t0;
-      mistralStatus = e.status === 429 || (e.message && e.message.includes('429')) ? 'degraded' : 'offline';
-      mistralError = e.status === 429 ? 'Rate limit / quota active (fallback active)' : (e.message || 'Connection error');
+      openRouterLatency = Date.now() - t0;
+      openRouterStatus = e.status === 429 || (e.message && e.message.includes('429')) ? 'degraded' : 'offline';
+      openRouterError = e.status === 429 ? 'Rate limit / quota active (fallback active)' : (e.message || 'Connection error');
     }
   }
 
   results.push({
-    name: 'Mistral AI',
-    providerKey: 'mistral',
-    configured: hasMistralKey,
-    status: mistralStatus,
-    latencyMs: mistralLatency,
-    activeModel: 'ministral-8b-latest',
-    models: ['ministral-8b-latest', 'mistral-tiny', 'codestral-latest'],
+    name: 'OpenRouter',
+    providerKey: 'openrouter',
+    configured: hasOpenRouterKey,
+    status: openRouterStatus,
+    latencyMs: openRouterLatency,
+    activeModel: 'openrouter/free',
+    models: ['openrouter/free', 'mistralai/ministral-8b', 'meta-llama/llama-3.3-70b-instruct:free'],
     contextWindow: '128,000 tokens',
-    pricing: '$0.10 / 1M input',
-    error: mistralError || undefined,
+    pricing: '$0.00 / 1M input (free tier)',
+    error: openRouterError || undefined,
   });
 
   return results;

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useContext, useRef } from 'react';
 import axios from 'axios';
+import { API_BASE_URL } from '../utils/api';
 import { AuthContext } from '../context/AuthContext';
 import Sidebar from '../components/Sidebar';
 import {
@@ -44,7 +45,7 @@ const RAG: React.FC = () => {
   const fileRef = useRef<HTMLInputElement>(null);
 
   const api = axios.create({
-    baseURL: '/api',
+    baseURL: API_BASE_URL,
     headers: { Authorization: `Bearer ${auth?.token}` },
   });
 

@@ -1,5 +1,6 @@
 import React, { useState, useContext } from 'react';
 import axios from 'axios';
+import { API_BASE_URL } from '../utils/api';
 import { AuthContext } from '../context/AuthContext';
 import Sidebar from '../components/Sidebar';
 import {
@@ -90,7 +91,7 @@ const Evaluation: React.FC = () => {
   const [error, setError] = useState('');
 
   const api = axios.create({
-    baseURL: '/api',
+    baseURL: API_BASE_URL,
     headers: { Authorization: `Bearer ${auth?.token}` },
   });
 

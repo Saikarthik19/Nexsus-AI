@@ -2,29 +2,29 @@ import OpenAI from 'openai';
 import { LLMResponse, Provider, LLMStreamChunk } from './llmTypes';
 import { estimateTokens } from '../../utils/tokenUtils';
 
-export default class MistralProvider implements Provider {
-  name = 'mistral';
+export default class OpenRouterProvider implements Provider {
+  name = 'openrouter';
   private client: OpenAI | null = null;
   public modelName: string;
 
-  constructor(modelName = 'ministral-8b-latest') {
-    const apiKey = process.env.MISTRAL_API_KEY || process.env.OPENAI_API_KEY;
+  constructor(modelName = 'openrouter/free') {
+    const apiKey = process.env.OPENROUTER_API_KEY || process.env.OPENAI_API_KEY;
     this.modelName = modelName;
     if (apiKey) {
       this.client = new OpenAI({
         apiKey,
-        baseURL: 'https://api.mistral.ai/v1',
+        baseURL: 'https://openrouter.ai/api/v1',
       });
     }
   }
 
   private ensureClient() {
     if (!this.client) {
-      const key = process.env.MISTRAL_API_KEY || process.env.OPENAI_API_KEY;
-      if (!key) throw new Error('MISTRAL_API_KEY not configured');
+      const key = process.env.OPENROUTER_API_KEY || process.env.OPENAI_API_KEY;
+      if (!key) throw new Error('OPENROUTER_API_KEY not configured');
       this.client = new OpenAI({
         apiKey: key,
-        baseURL: 'https://api.mistral.ai/v1',
+        baseURL: 'https://openrouter.ai/api/v1',
       });
     }
   }
@@ -83,4 +83,4 @@ export default class MistralProvider implements Provider {
 }
 
 // Export as OpenAIProvider for compatibility
-export { MistralProvider as OpenAIProvider };
+export { OpenRouterProvider as OpenAIProvider, OpenRouterProvider as MistralProvider };

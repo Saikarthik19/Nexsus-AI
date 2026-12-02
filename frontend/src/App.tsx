@@ -11,7 +11,7 @@ import CostTracking from './pages/CostTracking';
 import AIOperations from './pages/AIOperations';
 import Settings from './pages/Settings';
 
-const PrivateRoute = ({ children }: { children: JSX.Element }) => {
+const PrivateRoute = ({ children }: { children: React.ReactElement }) => {
   const auth = React.useContext(AuthContext);
   if (!auth?.user) {
     return <Navigate to="/login" replace />;

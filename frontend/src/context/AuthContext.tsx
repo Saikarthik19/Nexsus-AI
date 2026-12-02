@@ -1,6 +1,7 @@
 
 import React, { createContext, useState, useEffect, ReactNode } from 'react';
 import axios from 'axios';
+import { API_BASE_URL } from '../utils/api';
 
 interface User {
   id: string;
@@ -49,12 +50,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       localStorage.removeItem('user');
     }
   }, []);
-
-  // Connect to the deployed backend
-  const backendURL = import.meta.env.VITE_BACKEND_URL;
-  const API_BASE_URL = backendURL
-    ? `${backendURL.replace(/\/+$/, '')}/api`
-    : '/api';
 
   const api = axios.create({
     baseURL: API_BASE_URL,

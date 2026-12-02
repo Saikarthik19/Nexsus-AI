@@ -34,6 +34,11 @@ const limiter = rateLimit({
 });
 app.use(limiter);
 
+// Health check
+app.get('/health', (_req, res) => {
+  res.status(200).json({ status: 'ok' });
+});
+
 // Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/chat', chatRoutes);
