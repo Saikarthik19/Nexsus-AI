@@ -23,7 +23,7 @@ services:
         fromService:
           type: web
           name: optimodel-ai-frontend
-          property: url
+          property: host
 
   - type: web
     name: optimodel-ai-frontend
@@ -40,4 +40,4 @@ services:
         fromService:
           type: web
           name: optimodel-ai-backend
-          property: url
+          property: host
